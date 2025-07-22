@@ -1,0 +1,21 @@
+{
+  "total_samples": 1884,
+  "label_names": [
+    "Driving Assist",
+    "Enhance Breakreadiness",
+    "Recommend Rest",
+    "Reduce Cognitive Load"
+  ],
+  "positive_counts": {
+    "Driving Assist": 332,
+    "Enhance Breakreadiness": 784,
+    "Recommend Rest": 205,
+    "Reduce Cognitive Load": 394
+  },
+  "positive_weights": {
+    "Driving Assist": 4.674698795180723,
+    "Enhance Breakreadiness": 1.403061224489796,
+    "Recommend Rest": 8.190243902439024,
+    "Reduce Cognitive Load": 3.781725888324873
+  }
+}

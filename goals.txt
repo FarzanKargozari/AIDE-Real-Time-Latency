@@ -1,0 +1,79 @@
+Input:
+Inside Car:
+ \-> Emotion: CNN Emotion Detector 
+   \-> [Anxiety, Peace, Weariness, Happiness, Anger]
+   \-> Accuracy Goal: 96%
+   \-> Will train with already made emotion labels on AIDE_Dataset
+ \-> Driver Current Action
+   \-> [Smoking, Making Phone, Looking Around, Dozing Off, Normal Driving, Talking, Body Movement]
+   \-> Accuracy Goal: 96%
+   \-> Will train with already made driver behaviour labels on AIDE_Dataset
+
+Outside Car: 
+ \-> Traffic: CNN Trafic Detector
+   \-> [Traffic Jam, Waiting, Smooth Traffic]
+   \-> Accuracy Goal: 96%
+   \-> Will train with already made traffic labels on AIDE_Dataset
+ \-> Vehicle Current Action 
+   \-> [Parking, Turning, Backward Moving, Changing Lane, Forward Moving]
+   \-> Accuracy Goal: 96%
+   \-> Will train with already made vechicle action labels on AIDE_Dataset
+
+Output:
+Option 1: Classify Risk (Low, Medium, High)
+Option 2: Action Recommended (Keep Driving, Slow Down, Pull Over)
+Option 3: Driver State Score (0-100, 0->heavily distracted, 100->Fully focoused)
+
+Multi-Classifications: [Driving Assist, Enhance Breakreadiness, Recommend Rest, Reduce Cognitive Load]
+  \-> Label Each for training:
+
+    \-> Turn On Driving Assist
+      \-> Emotion ∈ [Anxiety, Weariness, Anger]
+      \-> OR Action ∈ [Making Phone, Looking Around, Dozing Off, Body Movement]
+
+    \-> Enhance Breakreadiness
+      \-> Traffic ∈ [Traffic Jam, Waiting]
+      \-> OR Object Detection = close proximity
+      \-> OR Vehicle Action ∈ [Turning, Backward Moving] with crowded traffic
+
+    \-> Recommend Rest
+      \-> Emotion = Weariness
+      \-> OR Driver Action = Dozing Off
+      \-> OR (Emotion ∈ [Weariness, Anxiety, Anger] AND
+              Action = Talking AND
+              ALSO one of [Looking Around, Body Movement])
+
+    \-> Reduce Cognitive Load
+      \-> Emotion ∈ [Anxiety, Anger, Weariness]
+      \-> AND Action ∈ [Talking, Body Movement]
+      \-> AND Traffic ∈ [Traffic Jam, Waiting]
+
+Example Input: Emotion = Weariness, Current Action = Looking Around, Traffic = High, Vehicle Action = Forward Moving and Object Detection = Object in close proximty
+Example Output: "Recommend Rest" + "Enhance Breakreadiness"
+
+Evaluating Effectiveness: Can use classic evaluation metrics (Accuracy, Precision, F1)
+
+
+Framework
+
+- Have 5 diffrent inputs. Reason: You need more context to make decisions. (In the future Recommend more inputs)
+- A lot our inputs information isnt openly given in real time. Which is why we need out sub models, aka the CNN, to retrieve this information. This doesnt apply to all inputs
+- For the final multi classification model: embedded layers 
+
+Good models:
+Emotion: emotion_model_resnet18_v1 83%
+Traffic: traffic_model_resnet18_v1 93%
+
+Driver Action: driver_action_r3d18 83%
+Vehicle Action: vehicle_action_r3d18 89% 
+
+Driver Action: driver_action_r3d18_12fr 81%
+Vehicle Action: vehicle_action_r3d18_12fr 90% 
+
+Driver Action: driver_action_r3d18_12fr 80%
+Vehicle Action: vehicle_action_r3d18_12fr 88% 
+
+Full Model: full_input_model_v3 89%
+
+Others:
+Rememorized scripting logic: full_input_model_v2
