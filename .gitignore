@@ -161,3 +161,7 @@ cython_debug/
 
 
 AIDE_dataset
+Saved_Models/
+Saved_Models/driver_action_r3d18_12fr.pth
+Saved_Models/driver_action_r3d18_4fr.pth
+
