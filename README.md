@@ -29,4 +29,3 @@ It supports independent training for driver action, driver emotion, vehicle acti
 Install dependencies:
 ```bash
 pip install -r requirements.txt
-
