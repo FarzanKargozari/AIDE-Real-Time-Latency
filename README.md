@@ -84,7 +84,7 @@ Logs are printed per-epoch, including train/val loss and validation accuracy.
 ├── label_distribution.json          # Label stats
 ├── multi_label_distribution_manual.json # Label stats for fusion model
 └── README.md                        # Project documentation
-Acknowledgments
+
 
 AIDE Dataset for providing multimodal driver and environment data.
 
