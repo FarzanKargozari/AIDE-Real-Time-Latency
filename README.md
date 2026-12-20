@@ -67,9 +67,14 @@ python Run_Full_Model.py
 ├── paper/                 # Paper and poster
 ├── third_party/           # AIDE dataset README and licence (dataset authors)
 ├── Run_Full_Model.py      # Runs all trained models together
-└── requirements.txt
+├── requirements.txt
+└── LICENSE
 ```
 
 ## Acknowledgements
 
 The AIDE dataset is by Yang et al., *AIDE: A Vision-Driven Multi-View, Multi-Modal, Multi-Tasking Dataset for Assistive Driving Perception*, ICCV 2023.
+
+## Licence
+
+The code in this repository is released under the [MIT licence](LICENSE). The AIDE dataset is not included and is covered by its own terms (see [`third_party/aide-dataset/`](third_party/aide-dataset/)).
