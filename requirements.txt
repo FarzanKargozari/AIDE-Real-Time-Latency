@@ -1,0 +1,9 @@
+torch>=2.4
+torchvision
+numpy
+pandas
+scikit-learn
+opencv-python
+Pillow
+tqdm
+cleanlab

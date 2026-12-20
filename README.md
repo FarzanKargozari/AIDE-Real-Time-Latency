@@ -1,95 +1,75 @@
-# 🚗 AIDE Real-Time Latency: Multimodal Driver Monitoring & Adaptation
+# AIDE Real-Time Latency: multimodal driver monitoring
 
-This repository contains training pipelines and deep learning models for **real-time driver monitoring** and **adaptive autonomous vehicle behavior** using the **AIDE dataset**.  
-It supports independent training for driver action, driver emotion, vehicle action, and traffic context, as well as a **fusion model** for multi-label adaptive driving recommendations.
+Training pipelines and PyTorch models for **real-time driver monitoring** and **adaptive autonomous-vehicle behaviour**, built on the [AIDE dataset](https://arxiv.org/pdf/2307.13933.pdf) (ICCV 2023).
 
----
+Four models each read one signal from inside or outside the car. A fusion model combines them and recommends how the vehicle should adapt.
 
-## ✨ Features
-- **Driver Action Recognition** → `DriverAction_Training.py` (7 driver activities).  
-- **Driver Emotion Recognition** → `ResNet_EmotionTraining.py` (5 emotional states).  
-- **Traffic Scene Classification** → `Traffic_Training.py` (3 traffic contexts).  
-- **Vehicle Action Recognition** → `VehicleAction_Training.py` (5 maneuvers).  
-- **Fusion Model** → `AllModel_Training.py` integrates all four tasks and outputs **adaptive driving strategies**:
-  - Driving Assist  
-  - Enhance Brake Readiness  
-  - Recommend Rest  
-  - Reduce Cognitive Load  
+| Model | Script | Classes |
+|---|---|---|
+| Driver action | `Training/DriverAction_Training.py` | 7 (e.g. smoking, phone call, dozing off, normal driving) |
+| Driver emotion | `Training/ResNet_EmotionTraining.py` | 5 (anxiety, peace, weariness, happiness, anger) |
+| Traffic context | `Training/Traffic_Training.py` | 3 (traffic jam, waiting, smooth traffic) |
+| Vehicle action | `Training/VehicleAction_Training.py` | 5 (parking, turning, backward, lane change, forward) |
+| Fusion (all four) | `Training/AllModel_Training.py` | Driving assist, enhance brake readiness, recommend rest, reduce cognitive load |
 
----
+The accompanying paper and poster are in [`paper/`](paper/): *A Real-Time Multi-modal Framework for Human-Centric Requirements Engineering in Autonomous Vehicles*.
 
-## 📦 Requirements
-- Python 3.10+  
-- PyTorch 2.4+  
-- Torchvision  
-- tqdm  
-- scikit-learn  
-- pandas  
+## Setup
 
-Install dependencies with:
+Requires Python 3.10+.
+
 ```bash
 pip install -r requirements.txt
-## 📂 Dataset
-- This project uses the **AIDE Unified Dataset**.  
-- Training and testing splits are defined in:
-  - `training.csv`
-  - `testing.csv`  
+```
 
-- Data loading is handled by:
-Dataset_Loaders/AIDEUnified_Dataset.py
+The AIDE videos and annotations are not included. Request them from the dataset authors (see [`third_party/aide-dataset/`](third_party/aide-dataset/)) and place them in `AIDE_dataset/` at the repository root.
 
-Each entry in the CSV points to:
-- **Folder path** (video or image sequence)  
-- **Annotation JSON** (with driver emotion, traffic context, driver action, and vehicle action labels)  
+## Training
 
----
+Run every command from the repository root.
 
-## 🏋️ Training Instructions
-
-Run the training scripts for each task independently, or train the full integrated model.
-
-### Driver Action Recognition
 ```bash
 python Training/DriverAction_Training.py
 python Training/ResNet_EmotionTraining.py
-Driver Emotion Recognition
-python Training/ResNet_EmotionTraining.py
-Traffic Scene Classification
 python Training/Traffic_Training.py
-Vehicle Action Recognition
 python Training/VehicleAction_Training.py
-Fusion Model (All Tasks Combined)
-python Training/AllModel_Training.py
-Notes
+python Training/AllModel_Training.py      # fusion model
+```
 
-All trained model checkpoints are saved automatically in:
-Saved_Models/
-Training will stop early if validation accuracy does not improve (patience threshold).
+- Checkpoints are saved to `Saved_Models/` (not committed).
+- Training stops early when validation accuracy stops improving.
+- Learning-rate warm-up and adaptive scheduling are built in.
+- Train/validation loss and validation accuracy are logged every epoch.
 
-Learning rate warmup and adaptive scheduling are built in.
+To run the full pipeline with trained checkpoints:
 
-Logs are printed per-epoch, including train/val loss and validation accuracy.
+```bash
+python Run_Full_Model.py
+```
 
-├── Dataset_Loaders/
-│   └── AIDEUnified_Dataset.py       # Dataset loader
-├── Training/
-│   ├── DriverAction_Training.py     # Driver action recognition
-│   ├── ResNet_EmotionTraining.py    # Driver emotion recognition
-│   ├── Traffic_Training.py          # Traffic context classification
-│   ├── VehicleAction_Training.py    # Vehicle action recognition
-│   └── AllModel_Training.py         # Fusion model
-├── Saved_Models/                    # Stores checkpoints (.pth)
-├── training.csv                     # Training split
-├── testing.csv                      # Validation split
-├── label_distribution.json          # Label stats
-├── multi_label_distribution_manual.json # Label stats for fusion model
-└── README.md                        # Project documentation
+## Data quality tools
 
+`ScriptingTools/` contains the scripts used to clean the labels before training:
 
-AIDE Dataset for providing multimodal driver and environment data.
+- `noise_detection.py` finds suspected mislabelled samples with cleanlab and writes them to `data/combined_suspected_folders.json`, which the fusion model skips.
+- `train_quick_model.py` and `auto_label.py` train a small model and use it to propose labels.
+- `label_distribution.py` and `multi_label_distribution.py` compute class weights for imbalanced labels.
 
-PyTorch & Torchvision for model architectures.
+## Project structure
 
-Research supported by ongoing work in human-centered autonomous vehicle adaptation.
+```
+├── Dataset_Loaders/       # PyTorch datasets (AIDEUnified_Dataset.py)
+├── Models/                # Emotion, semi and full classifier models
+├── Training/              # One training script per model, plus the fusion model
+├── ScriptingTools/        # Labelling, noise detection and label statistics
+├── data/                  # Train/validation/test splits, label statistics, quick model
+├── docs/                  # Project goals and accuracy targets
+├── paper/                 # Paper and poster
+├── third_party/           # AIDE dataset README and licence (dataset authors)
+├── Run_Full_Model.py      # Runs all trained models together
+└── requirements.txt
+```
 
+## Acknowledgements
 
+The AIDE dataset is by Yang et al., *AIDE: A Vision-Driven Multi-View, Multi-Modal, Multi-Tasking Dataset for Assistive Driving Perception*, ICCV 2023.
