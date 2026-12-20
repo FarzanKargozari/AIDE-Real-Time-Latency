@@ -34,7 +34,7 @@ if __name__ == "__main__":
         print(f"> No model found at {model_path}, starting new training...")
 
     # Getting the class distribution
-    with open("label_distribution.json") as f:
+    with open("data/label_distribution.json") as f:
         label_dist = json.load(f)["emotion"]
 
     # With the distribution I adjust the loss weights accordingly
@@ -66,10 +66,10 @@ if __name__ == "__main__":
         transforms.Normalize(mean=[0.5]*3, std=[0.5]*3)
     ])
 
-    train_dataset = AIDEUnifiedDataset("training.csv", task="emotion", transform=train_transform)
+    train_dataset = AIDEUnifiedDataset("data/training.csv", task="emotion", transform=train_transform)
     train_loader = DataLoader(train_dataset, batch_size=16, shuffle=True, num_workers=4, pin_memory=True)
 
-    val_dataset = AIDEUnifiedDataset("testing.csv", task="emotion", transform=val_transform)
+    val_dataset = AIDEUnifiedDataset("data/testing.csv", task="emotion", transform=val_transform)
     val_loader = DataLoader(val_dataset, batch_size=16, shuffle=False, num_workers=4, pin_memory=True)
 
     EPOCHS = 200

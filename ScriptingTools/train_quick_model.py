@@ -13,7 +13,7 @@ MAX_FOLDER = 1000  # UPDATED to use first 1000 folders
 BATCH_SIZE = 8
 EPOCHS = 10000
 LEARNING_RATE = 1e-3
-MODEL_PATH = "quick_model.pt"
+MODEL_PATH = "data/quick_model.pt"
 
 EMOTIONS = ['Anxiety', 'Peace', 'Weariness', 'Happiness', 'Anger']
 TRAFFIC = ['Traffic Jam', 'Waiting', 'Smooth Traffic']

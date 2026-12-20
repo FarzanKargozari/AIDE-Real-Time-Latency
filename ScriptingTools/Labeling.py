@@ -67,7 +67,7 @@ def label_csv(csv_path):
     return updated_count
 
 if __name__ == "__main__":
-    csv_files = ["training.csv", "validation.csv", "testing.csv"]
+    csv_files = ["data/training.csv", "data/validation.csv", "data/testing.csv"]
 
     for csv_file in csv_files:
         if os.path.exists(csv_file):

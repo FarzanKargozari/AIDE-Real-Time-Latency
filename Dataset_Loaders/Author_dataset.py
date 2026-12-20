@@ -165,9 +165,9 @@ class CarDataset(Dataset):
         return buffer.permute(3, 0, 1, 2).contiguous()
 
 if __name__== "__main__":
-    train_dataset = CarDataset(csv_file='training.csv')
-    val_dataset = CarDataset(csv_file='validation.csv')
-    test_dataset = CarDataset(csv_file='testing.csv')
+    train_dataset = CarDataset(csv_file='data/training.csv')
+    val_dataset = CarDataset(csv_file='data/validation.csv')
+    test_dataset = CarDataset(csv_file='data/testing.csv')
 
     train_dataloader = DataLoader(train_dataset, batch_size=1, shuffle=True, num_workers=16, drop_last=False)
     val_dataloader = DataLoader(val_dataset, batch_size=1, shuffle=False, num_workers=16, drop_last=False)

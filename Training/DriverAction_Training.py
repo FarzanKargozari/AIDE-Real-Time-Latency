@@ -36,10 +36,10 @@ if __name__ == "__main__":
     optimizer = optim.AdamW(model.parameters(), lr=BASE_LR * 0.1, weight_decay=5e-4)
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode="min", factor=0.5, patience=4)
 
-    train_dataset = AIDEUnifiedDataset("training.csv", task="driver_action", scale_by_frames=False, num_frames=4)
+    train_dataset = AIDEUnifiedDataset("data/training.csv", task="driver_action", scale_by_frames=False, num_frames=4)
     train_loader = DataLoader(train_dataset, batch_size=4, shuffle=True, pin_memory=True, num_workers=4)
 
-    val_dataset = AIDEUnifiedDataset("testing.csv", task="driver_action", scale_by_frames=False, num_frames=4)
+    val_dataset = AIDEUnifiedDataset("data/testing.csv", task="driver_action", scale_by_frames=False, num_frames=4)
     val_loader = DataLoader(val_dataset, batch_size=4, shuffle=False, pin_memory=True, num_workers=4)
 
     EPOCHS = 50

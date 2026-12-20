@@ -31,7 +31,7 @@ if __name__ == "__main__":
     else:
         print(f"> No model found at {model_path}, starting new training...")
 
-    with open("label_distribution.json") as f:
+    with open("data/label_distribution.json") as f:
         label_dist = json.load(f)["traffic"]
 
     total = sum(label_dist.values())
@@ -59,10 +59,10 @@ if __name__ == "__main__":
         transforms.Normalize(mean=[0.5]*3, std=[0.5]*3)
     ])
 
-    train_dataset = AIDEUnifiedDataset("training.csv", task="traffic", transform=train_transform)
+    train_dataset = AIDEUnifiedDataset("data/training.csv", task="traffic", transform=train_transform)
     train_loader = DataLoader(train_dataset, batch_size=16, shuffle=True)
 
-    val_dataset = AIDEUnifiedDataset("testing.csv", task="traffic", transform=val_transform)
+    val_dataset = AIDEUnifiedDataset("data/testing.csv", task="traffic", transform=val_transform)
     val_loader = DataLoader(val_dataset, batch_size=16, shuffle=False)
 
     EPOCHS = 200

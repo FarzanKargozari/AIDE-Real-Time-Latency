@@ -27,7 +27,7 @@ if __name__ == "__main__":
     else:
         print(f"> No model found at {model_path}, starting new training...")
 
-    with open("multi_label_distribution_manual.json", "r") as f:
+    with open("data/multi_label_distribution_manual.json", "r") as f:
         stats = json.load(f)
 
     weights_by_name = stats["positive_weights"]
@@ -40,10 +40,10 @@ if __name__ == "__main__":
     optimizer = optim.AdamW(model.parameters(), lr=BASE_LR * 0.1, weight_decay=5e-4)
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode='min', factor=0.5, patience=4)
 
-    train_dataset = AIDEUnifiedDataset("training.csv", task="semi_v2", scale_by_frames=True)
+    train_dataset = AIDEUnifiedDataset("data/training.csv", task="semi_v2", scale_by_frames=True)
     train_loader = DataLoader(train_dataset, batch_size=16, shuffle=True, pin_memory=True, num_workers=4)
 
-    val_dataset = AIDEUnifiedDataset("testing.csv", task="semi_v2", scale_by_frames=True)
+    val_dataset = AIDEUnifiedDataset("data/testing.csv", task="semi_v2", scale_by_frames=True)
     val_loader = DataLoader(val_dataset, batch_size=16, shuffle=False, pin_memory=True, num_workers=4)
 
     EPOCHS = 200

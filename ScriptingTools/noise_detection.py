@@ -98,17 +98,17 @@ def main():
             print(" -", s)
 
     # Save per-label
-    with open("per_label_suspected_issues.json", "w") as f:
+    with open("data/per_label_suspected_issues.json", "w") as f:
         json.dump(all_suspects, f, indent=2)
 
     # Save combined
     sorted_combined = sorted(combined_suspect_ids, key=lambda x: int(x))
-    with open("combined_suspected_folders.json", "w") as f:
+    with open("data/combined_suspected_folders.json", "w") as f:
         json.dump(sorted_combined, f, indent=2)
 
-    print(f"\n> Saved per-label issues to: per_label_suspected_issues.json")
-    print(f"> Saved combined list to:     combined_suspected_folders.json")
-    print("\> You need to manually review the following folders:\n")
+    print(f"\n> Saved per-label issues to: data/per_label_suspected_issues.json")
+    print(f"> Saved combined list to:     data/combined_suspected_folders.json")
+    print("> You need to manually review the following folders:\n")
     for folder in sorted_combined:
         print("-", folder)
 

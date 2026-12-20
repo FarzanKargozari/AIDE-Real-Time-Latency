@@ -3,7 +3,7 @@ from collections import Counter
 from Dataset_Loaders.AIDEUnified_Dataset import AIDEUnifiedDataset
 from torch.utils.data import DataLoader
 
-ds = AIDEUnifiedDataset('training.csv', task='all')
+ds = AIDEUnifiedDataset('data/training.csv', task='all')
 loader = DataLoader(ds, batch_size=1, shuffle=False)
 
 emotion_counter = Counter()
@@ -26,5 +26,5 @@ distribution = {
 
 print(json.dumps(distribution, indent=4))
 
-with open("label_distribution.json", "w") as f:
+with open("data/label_distribution.json", "w") as f:
     json.dump(distribution, f, indent=4)

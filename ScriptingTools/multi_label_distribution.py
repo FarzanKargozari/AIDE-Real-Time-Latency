@@ -6,7 +6,7 @@ label_names = ["Driving Assist", "Enhance Breakreadiness", "Recommend Rest", "Re
 pos_counts = [0] * len(label_names)
 total = 0
 
-csv_file = "training.csv"
+csv_file = "data/training.csv"
 df = pd.read_csv(csv_file)
 
 print(f"> Counting labels in {csv_file}")
@@ -32,7 +32,7 @@ distribution = {
 }
 
 # Save to JSON
-with open("multi_label_distribution_manual.json", "w") as f:
+with open("data/multi_label_distribution_manual.json", "w") as f:
     json.dump(distribution, f, indent=2)
 
-print("\nDistribution saved to multi_label_distribution.json")
+print("\nDistribution saved to data/multi_label_distribution_manual.json")

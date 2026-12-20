@@ -10,7 +10,7 @@ print("✅ Running auto_label.py")
 
 # Load model and set to eval mode
 model = SimpleClassifier(input_dim=20, output_dim=4)
-model.load_state_dict(torch.load("quick_model.pt"))
+model.load_state_dict(torch.load("data/quick_model.pt"))
 model.eval()
 
 # Thresholds
@@ -68,7 +68,7 @@ for i in range(1001, 3063):
         manual_review.append(f"{i:04d}")
 
 # Save logs
-with open("auto_labeled.json", "w") as f:
+with open("data/auto_labeled.json", "w") as f:
     json.dump(auto_labeled, f, indent=2)
 
 with open("manual_review.json", "w") as f:

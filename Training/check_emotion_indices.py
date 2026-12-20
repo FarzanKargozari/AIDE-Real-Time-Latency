@@ -2,7 +2,7 @@ import pandas as pd
 import os
 import json
 
-df = pd.read_csv('training.csv', header=None)
+df = pd.read_csv('data/training.csv', header=None)
 df.columns = ['folder', 'annotation_path']
 
 emotion_indices = []

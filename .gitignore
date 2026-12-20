@@ -165,3 +165,6 @@ Saved_Models/
 Saved_Models/driver_action_r3d18_12fr.pth
 Saved_Models/driver_action_r3d18_4fr.pth
 
+
+# macOS
+.DS_Store
