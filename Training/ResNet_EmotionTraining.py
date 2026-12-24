@@ -1,9 +1,11 @@
+import os
+import sys
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import torch
 import torch.nn as nn
 import torch.optim as optim
 from torch.utils.data import DataLoader
 import json
-import os
 from torchvision import transforms
 from torchvision.models import resnet34, ResNet34_Weights
 # from torchvision.models import resnet18, ResNet18_Weights
@@ -15,7 +17,8 @@ from Dataset_Loaders.AIDEUnified_Dataset import AIDEUnifiedDataset
 if __name__ == "__main__":
     # Making model configs
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model_name = "emotion_model_resnet34_v1.pth"
+    model_name = "emotion_model_resnet34_val.pth"
+    os.makedirs("Saved_Models", exist_ok=True)
     model_path = os.path.join("Saved_Models", model_name)
 
     # Using model efficentnet_b0
@@ -69,7 +72,7 @@ if __name__ == "__main__":
     train_dataset = AIDEUnifiedDataset("data/training.csv", task="emotion", transform=train_transform)
     train_loader = DataLoader(train_dataset, batch_size=16, shuffle=True, num_workers=4, pin_memory=True)
 
-    val_dataset = AIDEUnifiedDataset("data/testing.csv", task="emotion", transform=val_transform)
+    val_dataset = AIDEUnifiedDataset("data/validation.csv", task="emotion", transform=val_transform)
     val_loader = DataLoader(val_dataset, batch_size=16, shuffle=False, num_workers=4, pin_memory=True)
 
     EPOCHS = 200

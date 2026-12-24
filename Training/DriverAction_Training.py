@@ -1,3 +1,6 @@
+import os
+import sys
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import torch
 import torch.nn as nn
 import torch.optim as optim
@@ -5,7 +8,6 @@ from torch.utils.data import DataLoader
 from torchvision.models.video import r3d_18, R3D_18_Weights
 from tqdm import tqdm
 import json
-import os
 import time
 
 from Dataset_Loaders.AIDEUnified_Dataset import AIDEUnifiedDataset
@@ -13,7 +15,8 @@ from Dataset_Loaders.AIDEUnified_Dataset import AIDEUnifiedDataset
 if __name__ == "__main__":
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    model_name = "driver_action_r3d18_4fr.pth"
+    model_name = "driver_action_r3d18_4fr_val.pth"
+    os.makedirs("Saved_Models", exist_ok=True)
     model_path = os.path.join("Saved_Models", model_name)
 
     # Load pretrained 3D ResNet-18
@@ -39,7 +42,7 @@ if __name__ == "__main__":
     train_dataset = AIDEUnifiedDataset("data/training.csv", task="driver_action", scale_by_frames=False, num_frames=4)
     train_loader = DataLoader(train_dataset, batch_size=4, shuffle=True, pin_memory=True, num_workers=4)
 
-    val_dataset = AIDEUnifiedDataset("data/testing.csv", task="driver_action", scale_by_frames=False, num_frames=4)
+    val_dataset = AIDEUnifiedDataset("data/validation.csv", task="driver_action", scale_by_frames=False, num_frames=4)
     val_loader = DataLoader(val_dataset, batch_size=4, shuffle=False, pin_memory=True, num_workers=4)
 
     EPOCHS = 50

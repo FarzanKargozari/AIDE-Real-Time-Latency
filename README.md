@@ -22,30 +22,60 @@ Requires Python 3.10+.
 pip install -r requirements.txt
 ```
 
-The AIDE videos and annotations are not included. Request them from the dataset authors (see [`third_party/aide-dataset/`](third_party/aide-dataset/)) and place them in `AIDE_dataset/` at the repository root.
+The AIDE videos and annotations are not included. Request them from the dataset authors (see [`third_party/aide-dataset/`](third_party/aide-dataset/)) and place them in `AIDE_Dataset/` at the repository root, or set `AIDE_ROOT` to their location.
 
-## Training
+## Training and evaluation
 
-Run every command from the repository root.
+Run every command from the repository root, in this order. Each split has one job: `training.csv` trains, `validation.csv` chooses the best epoch, and `testing.csv` is used once at the end.
 
 ```bash
+# 1. Train the four perception models
 python Training/DriverAction_Training.py
 python Training/ResNet_EmotionTraining.py
 python Training/Traffic_Training.py
 python Training/VehicleAction_Training.py
-python Training/AllModel_Training.py      # fusion model
-```
 
-- Checkpoints are saved to `Saved_Models/` (not committed).
-- Training stops early when validation accuracy stops improving.
-- Learning-rate warm-up and adaptive scheduling are built in.
-- Train/validation loss and validation accuracy are logged every epoch.
+# 2. Save their predictions for every clip
+python Predict_Perception.py
 
-To run the full pipeline with trained checkpoints:
+# 3. Train the fusion model; its best epoch is chosen using predicted inputs
+python Training/AllModel_Training.py
 
-```bash
+# 4. Evaluate while developing, then once on the test split
+python Evaluate_Fusion.py --model Saved_Models/full_input_model_v4_annotations_seed42.pth
+python Evaluate_Fusion.py --model Saved_Models/full_input_model_v4_annotations_seed42.pth --split testing
+
+# 5. Measure latency
 python Run_Full_Model.py
 ```
+
+Checkpoints are saved to `Saved_Models/` (not committed). An existing checkpoint with the same name is loaded and training continues from it.
+
+### What the evaluation reports
+
+`Evaluate_Fusion.py` scores whole clips, not single frames, with 95% bootstrap intervals. It compares two kinds of input:
+
+- **predictions:** the outputs of the four perception models. This measures the whole system.
+- **annotations:** the dataset's own labels. This measures the fusion model alone, as if perception were perfect.
+
+It also reports two simple baselines (the most common answer, and a lookup table on the four perception values), and separate scores for manually and automatically labelled clips.
+
+`Run_Full_Model.py` reports loading, preprocessing and inference time separately, as mean, median and 95th percentile.
+
+### Limits
+
+- Results from this evaluation have not been produced yet.
+- The fusion labels (`multi_label_manual`) were added to the AIDE annotation files for this project. They are not in the original dataset. About half were proposed by a small model that sees the same four annotations, so read the two groups of scores separately.
+- With `--train-inputs predictions`, the training inputs come from models that have already seen those clips, so they are more accurate than on new clips.
+
+### Tests
+
+```bash
+pip install pytest
+pytest
+```
+
+The tests use a small made-up dataset, so they need no AIDE data.
 
 ## Data quality tools
 
@@ -61,12 +91,15 @@ python Run_Full_Model.py
 ├── Dataset_Loaders/       # PyTorch datasets (AIDEUnified_Dataset.py)
 ├── Models/                # Emotion, semi and full classifier models
 ├── Training/              # One training script per model, plus the fusion model
+├── Predict_Perception.py # Saves perception predictions for the fusion model
+├── Evaluate_Fusion.py     # Clip-level evaluation with baselines
+├── tests/                 # Checks on made-up data
 ├── ScriptingTools/        # Labelling, noise detection and label statistics
 ├── data/                  # Train/validation/test splits, label statistics, quick model
 ├── docs/                  # Project goals and accuracy targets
 ├── paper/                 # Paper and poster
 ├── third_party/           # AIDE dataset README and licence (dataset authors)
-├── Run_Full_Model.py      # Runs all trained models together
+├── Run_Full_Model.py      # Measures latency of the full pipeline
 ├── requirements.txt
 └── LICENSE
 ```

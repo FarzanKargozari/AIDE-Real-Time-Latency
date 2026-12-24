@@ -43,7 +43,7 @@ if __name__ == "__main__":
     train_dataset = AIDEUnifiedDataset("data/training.csv", task="semi_v2", scale_by_frames=True)
     train_loader = DataLoader(train_dataset, batch_size=16, shuffle=True, pin_memory=True, num_workers=4)
 
-    val_dataset = AIDEUnifiedDataset("data/testing.csv", task="semi_v2", scale_by_frames=True)
+    val_dataset = AIDEUnifiedDataset("data/validation.csv", task="semi_v2", scale_by_frames=True)
     val_loader = DataLoader(val_dataset, batch_size=16, shuffle=False, pin_memory=True, num_workers=4)
 
     EPOCHS = 200

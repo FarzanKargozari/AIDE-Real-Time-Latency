@@ -32,10 +32,11 @@ import torch.nn as nn
 from torchvision.models import resnet18, ResNet18_Weights
 
 class AllClassifier_V2(nn.Module):
-    def __init__(self, num_emotion_classes, num_traffic_classes, num_driver_classes, num_vehicle_classes):
+    def __init__(self, num_emotion_classes, num_traffic_classes, num_driver_classes, num_vehicle_classes,
+                 pretrained=True):
         super().__init__()
 
-        base_model = resnet18(weights=ResNet18_Weights.DEFAULT)
+        base_model = resnet18(weights=ResNet18_Weights.DEFAULT if pretrained else None)
         self.cnn_backbone = nn.Sequential(*list(base_model.children())[:-1]) 
         for param in self.cnn_backbone.parameters():
             param.requires_grad = False  

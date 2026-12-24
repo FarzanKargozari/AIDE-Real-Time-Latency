@@ -5,9 +5,13 @@ import os
 import cv2
 from PIL import Image
 
+from .paths import resolve
+
 class BaseDataset(Dataset):
     def __init__(self, csv_file, transform=None):
         self.paths = pd.read_csv(csv_file)
+        for column in self.paths.columns:
+            self.paths[column] = self.paths[column].map(resolve)
         self.resize = (224, 224)
         self.transform = transform
 

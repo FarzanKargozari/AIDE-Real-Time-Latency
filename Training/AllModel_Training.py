@@ -2,6 +2,7 @@ import torch
 import torch.nn as nn
 import torch.optim as optim
 from torch.utils.data import DataLoader
+import argparse
 import os
 import sys
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -13,13 +14,20 @@ from sklearn.metrics import classification_report
 from Models.FullClassifierModel import AllClassifier_V2
 from Dataset_Loaders.AIDEUnified_Dataset import AIDEUnifiedDataset
 
-os.environ['CUDA_LAUNCH_BLOCKING'] = '1'
-
 MULTI_LABELS = ["Driving Assist", "Enhance Breakreadiness", "Recommend Rest", "Reduce Cognitive Load"]
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Train the fusion model. The best epoch is chosen on validation.csv.")
+    parser.add_argument("--train-inputs", choices=["annotations", "predictions"], default="annotations",
+                        help="Perception inputs for training clips. Validation always uses predictions.")
+    parser.add_argument("--predictions", default="data/perception_predictions.json")
+    parser.add_argument("--seed", type=int, default=42)
+    args = parser.parse_args()
+    torch.manual_seed(args.seed)
+
     device = torch.device("cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu")
-    model_name = "full_input_model_v3.pth"
+    model_name = f"full_input_model_v4_{args.train_inputs}_seed{args.seed}.pth"
+    os.makedirs("Saved_Models", exist_ok=True)
     model_path = os.path.join("Saved_Models", model_name)
 
     model = AllClassifier_V2(
@@ -49,10 +57,13 @@ if __name__ == "__main__":
     optimizer = optim.AdamW(model.parameters(), lr=BASE_LR * 0.1, weight_decay=5e-4)
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode='min', factor=0.5, patience=4)
 
-    train_dataset = AIDEUnifiedDataset("data/training.csv", task="all", scale_by_frames=True, skip_json_path="data/combined_suspected_folders.json")
+    train_dataset = AIDEUnifiedDataset("data/training.csv", task="all", scale_by_frames=True,
+                                       skip_json_path="data/combined_suspected_folders.json",
+                                       input_source=args.train_inputs, predictions_path=args.predictions)
     train_loader = DataLoader(train_dataset, batch_size=16, shuffle=True, pin_memory=True, num_workers=4)
 
-    val_dataset = AIDEUnifiedDataset("data/testing.csv", task="all", scale_by_frames=True, skip_json_path="data/combined_suspected_folders.json")
+    val_dataset = AIDEUnifiedDataset("data/validation.csv", task="all", scale_by_frames=False,
+                                     input_source="predictions", predictions_path=args.predictions)
     val_loader = DataLoader(val_dataset, batch_size=16, shuffle=False, pin_memory=True, num_workers=4)
 
     EPOCHS = 200
@@ -71,7 +82,7 @@ if __name__ == "__main__":
         model.train()
         total_loss = 0
         train_bar = tqdm(train_loader, desc=f"Epoch {epoch+1} [Train]", mininterval=1.0)
-        for (in_car_imgs, front_imgs, driver_idxs, vehicle_idxs, emotion_idxs, traffic_idxs), labels in train_bar:
+        for (in_car_imgs, front_imgs, emotion_idxs, traffic_idxs, driver_idxs, vehicle_idxs), labels in train_bar:
             in_car_imgs = in_car_imgs.to(device)
             front_imgs = front_imgs.to(device)
             driver_idxs = driver_idxs.to(device)
@@ -79,12 +90,6 @@ if __name__ == "__main__":
             emotion_idxs = emotion_idxs.to(device)
             traffic_idxs = traffic_idxs.to(device)
             labels = labels.to(device)
-
-            # Debug prints for training indices
-            print("TRAIN: emotion_idx:", emotion_idxs.min().item(), emotion_idxs.max().item())
-            print("TRAIN: traffic_idx:", traffic_idxs.min().item(), traffic_idxs.max().item())
-            print("TRAIN: driver_idx:", driver_idxs.min().item(), driver_idxs.max().item())
-            print("TRAIN: vehicle_idx:", vehicle_idxs.min().item(), vehicle_idxs.max().item())
 
             # Assertions for valid index ranges
             assert emotion_idxs.min() >= 0 and emotion_idxs.max() < 5, f"emotion_idx out of range: {emotion_idxs.min().item()} to {emotion_idxs.max().item()}"
@@ -110,7 +115,7 @@ if __name__ == "__main__":
 
         val_bar = tqdm(val_loader, desc=f"Epoch {epoch+1} [Val]  ", mininterval=1.0)
         with torch.no_grad():
-            for (in_car_imgs, front_imgs, driver_idxs, vehicle_idxs, emotion_idxs, traffic_idxs), labels in val_bar:
+            for (in_car_imgs, front_imgs, emotion_idxs, traffic_idxs, driver_idxs, vehicle_idxs), labels in val_bar:
                 in_car_imgs = in_car_imgs.to(device)
                 front_imgs = front_imgs.to(device)
                 driver_idxs = driver_idxs.to(device)
@@ -118,12 +123,6 @@ if __name__ == "__main__":
                 emotion_idxs = emotion_idxs.to(device)
                 traffic_idxs = traffic_idxs.to(device)
                 labels = labels.to(device)
-
-                # Debug prints for validation indices
-                print("VAL: emotion_idx:", emotion_idxs.min().item(), emotion_idxs.max().item())
-                print("VAL: traffic_idx:", traffic_idxs.min().item(), traffic_idxs.max().item())
-                print("VAL: driver_idx:", driver_idxs.min().item(), driver_idxs.max().item())
-                print("VAL: vehicle_idx:", vehicle_idxs.min().item(), vehicle_idxs.max().item())
 
                 # Assertions for valid index ranges
                 assert emotion_idxs.min() >= 0 and emotion_idxs.max() < 5, f"emotion_idx out of range: {emotion_idxs.min().item()} to {emotion_idxs.max().item()}"

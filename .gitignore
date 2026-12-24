@@ -168,3 +168,5 @@ Saved_Models/driver_action_r3d18_4fr.pth
 
 # macOS
 .DS_Store
+AIDE_Dataset
+data/perception_predictions.json

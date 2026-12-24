@@ -1,10 +1,12 @@
+import os
+import sys
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from tqdm import tqdm
 import torch
 import torch.nn as nn
 import torch.optim as optim
 from torch.utils.data import DataLoader
 import json
-import os
 from torchvision import transforms
 # from torchvision.models import resnet18, ResNet18_Weights
 from torchvision.models import resnet34, ResNet34_Weights
@@ -15,7 +17,8 @@ from Dataset_Loaders.AIDEUnified_Dataset import AIDEUnifiedDataset
 if __name__ == "__main__":
     # ==== Config ====
     device = torch.device("cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu")
-    model_name = "traffic_model_resnet34_v1.pth"
+    model_name = "traffic_model_resnet34_val.pth"
+    os.makedirs("Saved_Models", exist_ok=True)
     model_path = os.path.join("Saved_Models", model_name)
 
     # model = resnet18(weights=ResNet18_Weights.DEFAULT)
@@ -62,7 +65,7 @@ if __name__ == "__main__":
     train_dataset = AIDEUnifiedDataset("data/training.csv", task="traffic", transform=train_transform)
     train_loader = DataLoader(train_dataset, batch_size=16, shuffle=True)
 
-    val_dataset = AIDEUnifiedDataset("data/testing.csv", task="traffic", transform=val_transform)
+    val_dataset = AIDEUnifiedDataset("data/validation.csv", task="traffic", transform=val_transform)
     val_loader = DataLoader(val_dataset, batch_size=16, shuffle=False)
 
     EPOCHS = 200
